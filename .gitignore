@@ -221,3 +221,11 @@ __marimo__/
 node_modules/
 _site/
 .cache/
+
+# Data
+.v/
+webscraper/data/raw/
+# Research pipeline: caches and generated outputs
+research/data/raw/
+research/logs/
+research/dashboard.html

@@ -1,0 +1,682 @@
+<title>Ovarian Cancer AI Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one sticky filter strip over a two-column grid of panels. Summary first
+   (headline figures, growth, method shift), then where the work is, then the papers. */
+:root {
+  --page: #eef4f4;
+  --panel: #ffffff;
+  --ink: #0f1f1f;
+  --ink-2: #455756;
+  --muted: #6f807e;
+  --grid: #dfe7e6;
+  --axis: #b6c4c2;
+  --line: rgba(15, 31, 31, 0.11);
+  --teal: #0b7f83;          /* teal: the ovarian cancer awareness colour */
+  --teal-ink: #075e61;
+  --on-teal: #ffffff;
+  --wash: rgba(11, 127, 131, 0.08);
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100;
+  --caution: #9a5b00;
+
+  --f-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --t-xs: 0.75rem; --t-sm: 0.8125rem; --t-md: 0.9375rem; --t-lg: 1.125rem;
+  --t-xl: 1.75rem; --t-hero: clamp(1.9rem, 1.2rem + 2.6vw, 2.9rem);
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0b1313; --panel: #121e1e; --ink: #e5eeed; --ink-2: #a6b8b6; --muted: #7d908e;
+    --grid: #213030; --axis: #354745; --line: rgba(255, 255, 255, 0.10);
+    --teal: #3db4b7; --teal-ink: #74d2d4; --on-teal: #062223; --wash: rgba(61, 180, 183, 0.12);
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --caution: #e0a24a;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b1313; --panel: #121e1e; --ink: #e5eeed; --ink-2: #a6b8b6; --muted: #7d908e;
+  --grid: #213030; --axis: #354745; --line: rgba(255, 255, 255, 0.10);
+  --teal: #3db4b7; --teal-ink: #74d2d4; --on-teal: #062223; --wash: rgba(61, 180, 183, 0.12);
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --caution: #e0a24a;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: 400 var(--t-md)/1.5 var(--f-body);
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--page);
+}
+.wrap {
+  max-width: 1240px; margin: 0 auto;
+  padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 20px;
+}
+a { color: var(--teal-ink); text-underline-offset: 2px; }
+a:hover { color: var(--teal); }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 4px; }
+
+/* Masthead */
+.mast { display: grid; gap: 8px; }
+.eyebrow {
+  font: 500 var(--t-xs)/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--teal-ink); display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+}
+.ribbon { width: 10px; height: 14px; flex: none; }
+.ribbon path { fill: var(--teal); }
+h1 {
+  font: 700 var(--t-hero)/1.05 var(--f-display); letter-spacing: -0.02em;
+  margin: 0; text-wrap: balance;
+}
+.lede { margin: 0; color: var(--ink-2); max-width: 68ch; }
+
+/* Filters */
+.filters {
+  display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r);
+  padding: 12px 14px; z-index: 5;
+}
+@media (min-width: 900px) {
+  .filters { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 8px); box-shadow: 0 6px 18px -14px rgba(0, 0, 0, 0.5); }
+}
+.field { display: flex; align-items: center; gap: 6px; font-size: var(--t-sm); color: var(--ink-2); }
+select, input[type="search"] {
+  font: inherit; font-size: var(--t-sm); color: var(--ink); background: var(--page);
+  border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; max-width: 100%;
+}
+input[type="search"] { min-width: 0; width: 15rem; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip {
+  font: 500 var(--t-xs)/1 var(--f-body); color: var(--ink-2); background: transparent;
+  border: 1px solid var(--line); border-radius: 999px; padding: 7px 10px; cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
+.chip:hover { border-color: var(--teal); }
+.check { display: flex; align-items: center; gap: 6px; font-size: var(--t-sm); color: var(--ink-2); cursor: pointer; }
+.check input { accent-color: var(--teal); }
+.btn {
+  font: 500 var(--t-sm)/1 var(--f-body); color: var(--teal-ink); background: transparent;
+  border: 1px solid var(--teal); border-radius: 7px; padding: 7px 10px; cursor: pointer;
+}
+.btn:hover { background: var(--wash); }
+.count { margin-left: auto; font: 500 var(--t-sm)/1 var(--f-mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.count b { color: var(--ink); }
+
+/* Headline figures */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 860px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .tiles { grid-template-columns: 1fr; } }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
+.tile .k { font: 500 var(--t-xs)/1.2 var(--f-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.tile .v { font: 700 var(--t-xl)/1.1 var(--f-display); letter-spacing: -0.01em; }
+.tile .d { font-size: var(--t-sm); color: var(--ink-2); }
+
+/* Panels */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+.span-2 { grid-column: 1 / -1; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 18px 16px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.panel h2 { font: 600 var(--t-lg)/1.25 var(--f-display); margin: 0; text-wrap: balance; }
+.panel .sub { margin: 0; font-size: var(--t-sm); color: var(--ink-2); max-width: 75ch; }
+.hd { display: grid; gap: 4px; }
+.note { font-size: var(--t-xs); color: var(--muted); margin: 0; }
+.chart { width: 100%; min-height: 200px; position: relative; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.axis-text { font: 400 11px var(--f-body); fill: var(--muted); font-variant-numeric: tabular-nums; }
+.lbl-text { font: 600 11px var(--f-body); fill: var(--ink-2); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--t-sm); color: var(--ink-2); margin: 0; padding: 0; list-style: none; }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+
+/* Horizontal bar lists */
+.bars { display: grid; gap: 2px; }
+.bar-row {
+  display: grid; grid-template-columns: minmax(7rem, 15rem) 1fr 3.2rem; gap: 10px; align-items: center;
+  font: inherit; font-size: var(--t-sm); color: var(--ink); text-align: left;
+  background: transparent; border: 0; border-radius: 6px; padding: 4px 6px; cursor: pointer; width: 100%;
+}
+.bar-row.static { cursor: default; }
+.bar-row:not(.static):hover { background: var(--wash); }
+.bar-row.is-sel { background: var(--wash); box-shadow: inset 0 0 0 1px var(--teal); }
+.bar-label { overflow-wrap: anywhere; line-height: 1.3; }
+.bar-track { height: 12px; position: relative; }
+.bar-fill { position: absolute; inset: 0 auto 0 0; background: var(--teal); border-radius: 0 4px 4px 0; min-width: 2px; }
+.bar-track.full { background: var(--grid); border-radius: 0 4px 4px 0; }
+.bar-val { text-align: right; font: 500 var(--t-sm)/1 var(--f-mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { .bar-row { grid-template-columns: minmax(6rem, 9rem) 1fr 2.8rem; gap: 8px; } }
+
+/* Heatmap */
+.scroll-x { overflow-x: auto; }
+.heat { border-collapse: separate; border-spacing: 2px; font-size: var(--t-xs); min-width: 640px; width: 100%; }
+.heat th { font-weight: 500; color: var(--ink-2); }
+.heat thead th { vertical-align: bottom; text-align: center; padding: 0 2px 4px; line-height: 1.2; }
+.heat tbody th { text-align: left; padding-right: 8px; white-space: nowrap; position: sticky; left: 0; background: var(--panel); }
+.heat td { height: 30px; min-width: 38px; text-align: center; border-radius: 4px; font-family: var(--f-mono); font-variant-numeric: tabular-nums; cursor: pointer; }
+.heat td.zero { cursor: default; color: var(--muted); }
+.heat td:not(.zero):hover { outline: 2px solid var(--ink); outline-offset: -1px; }
+
+/* Ranked list + table */
+.cited { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: rank; }
+.cited li { display: grid; grid-template-columns: 1.6rem 1fr; gap: 8px; counter-increment: rank; }
+.cited li::before { content: counter(rank); font: 500 var(--t-sm)/1.4 var(--f-mono); color: var(--muted); text-align: right; }
+.cited a { font-weight: 500; line-height: 1.35; }
+.meta { font-size: var(--t-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
+.meta b { color: var(--ink-2); font-weight: 600; }
+
+.tbl-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+table.papers { width: 100%; border-collapse: collapse; font-size: var(--t-sm); min-width: 760px; }
+.papers th { text-align: left; font: 500 var(--t-xs)/1.2 var(--f-body); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); padding: 8px 8px; border-bottom: 1px solid var(--axis); }
+.papers td { padding: 9px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+.papers td.num { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.papers .t { display: grid; gap: 2px; max-width: 46ch; }
+.papers .tags { color: var(--ink-2); font-size: var(--t-xs); line-height: 1.4; max-width: 24ch; }
+.pill { display: inline-block; font: 500 var(--t-xs)/1 var(--f-body); padding: 4px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
+.pill.pre { border-color: var(--caution); color: var(--caution); }
+.pill.ret { border-color: var(--caution); color: var(--caution); }
+.more { justify-self: center; }
+.empty { color: var(--muted); font-size: var(--t-sm); padding: 24px 0; text-align: center; }
+
+/* Tooltip */
+.tip {
+  position: fixed; z-index: 20; pointer-events: none; max-width: 280px;
+  background: var(--ink); color: var(--panel); border-radius: 8px; padding: 8px 10px;
+  font-size: var(--t-xs); line-height: 1.45; box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.5);
+}
+.tip b { font-weight: 600; }
+.tip .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.tip i { width: 10px; height: 3px; border-radius: 2px; display: inline-block; margin-right: 6px; }
+
+/* Footer */
+.foot { display: grid; gap: 10px; font-size: var(--t-sm); color: var(--ink-2); max-width: 80ch; }
+.foot h2 { font: 600 var(--t-md)/1.3 var(--f-display); color: var(--ink); margin: 0; }
+.foot p { margin: 0; }
+.query { font: 400 var(--t-xs)/1.5 var(--f-mono); color: var(--muted); overflow-wrap: anywhere; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 0; }
+@media (prefers-reduced-motion: no-preference) { .bar-fill { transition: width 0.25s ease; } }
+</style>
+
+<div class="wrap">
+  <header class="mast">
+    <div class="eyebrow">
+      <svg class="ribbon" viewBox="0 0 10 14" aria-hidden="true"><path d="M5 0C2.8 0 1.6 1.6 1.6 3.4c0 1.3.6 2.5 1.5 3.7L0 12.4 1.7 14 5 9.1 8.3 14 10 12.4 6.9 7.1c.9-1.2 1.5-2.4 1.5-3.7C8.4 1.6 7.2 0 5 0Zm0 1.7c1 0 1.6.7 1.6 1.7 0 .8-.5 1.7-1.6 3-1.1-1.3-1.6-2.2-1.6-3 0-1 .6-1.7 1.6-1.7Z"/></svg>
+      <span>Literature atlas</span><span aria-hidden="true">·</span><span>Updated __UPDATED__</span>
+    </div>
+    <h1>Ovarian Cancer AI Atlas</h1>
+    <p class="lede" id="lede">Published research applying machine learning, deep learning and AI to ovarian cancer, indexed in Europe PMC and enriched with OpenAlex.</p>
+  </header>
+
+  <div class="filters" role="search" aria-label="Filter papers">
+    <label class="field" for="f-from">From <select id="f-from"></select></label>
+    <label class="field" for="f-to">to <select id="f-to"></select></label>
+    <div class="seg" id="f-types" role="group" aria-label="Paper types"></div>
+    <select id="f-task" aria-label="Clinical task"></select>
+    <select id="f-mod" aria-label="Data type"></select>
+    <select id="f-country" aria-label="Country"></select>
+    <input id="f-q" type="search" placeholder="Search titles, methods, datasets" aria-label="Search">
+    <label class="check" for="f-focus"><input type="checkbox" id="f-focus" checked> Ovarian-focused only</label>
+    <label class="check" for="f-ret"><input type="checkbox" id="f-ret" checked> Hide retracted</label>
+    <button class="btn" id="f-reset" type="button">Reset filters</button>
+    <span class="count" id="f-count" aria-live="polite"></span>
+  </div>
+
+  <section class="tiles" id="tiles" aria-label="Headline figures"></section>
+
+  <div class="grid">
+    <section class="panel">
+      <div class="hd"><h2>Papers per year</h2><p class="sub">By first online publication date.</p></div>
+      <div class="chart" id="c-year"></div>
+      <p class="note" id="n-year"></p>
+    </section>
+
+    <section class="panel">
+      <div class="hd"><h2>Which methods papers use</h2><p class="sub">Share of each year's papers mentioning each method family. Years with fewer than 8 papers are left out.</p></div>
+      <ul class="legend" id="l-trend"></ul>
+      <div class="chart" id="c-trend"></div>
+    </section>
+
+    <section class="panel">
+      <div class="hd"><h2>Clinical tasks</h2><p class="sub">Papers per task. A paper can address several. Select a task to filter.</p></div>
+      <div class="bars" id="b-task"></div>
+    </section>
+
+    <section class="panel">
+      <div class="hd"><h2>Data types</h2><p class="sub">What the models are trained on. Select one to filter.</p></div>
+      <div class="bars" id="b-mod"></div>
+    </section>
+
+    <section class="panel span-2">
+      <div class="hd"><h2>Where the research concentrates</h2><p class="sub">Papers for each pairing of clinical task and data type. Darker cells hold more papers; empty cells are gaps in the literature. Select a cell to filter to it.</p></div>
+      <div class="scroll-x" id="h-map"></div>
+    </section>
+
+    <section class="panel">
+      <div class="hd"><h2>Countries</h2><p class="sub">Papers with at least one author based in each country (top 15). Select one to filter.</p></div>
+      <div class="bars" id="b-country"></div>
+      <p class="note" id="n-country"></p>
+    </section>
+
+    <section class="panel">
+      <div class="hd"><h2>Public datasets named</h2><p class="sub">Papers naming each dataset in the title or abstract.</p></div>
+      <div class="bars" id="b-ds"></div>
+      <p class="note" id="n-ds"></p>
+    </section>
+
+    <section class="panel">
+      <div class="hd"><h2>Evidence strength</h2><p class="sub">Share of primary studies (research articles, preprints and conference papers) describing each design feature in the abstract. Conference abstracts are short, so they understate design features.</p></div>
+      <div class="bars" id="b-design"></div>
+    </section>
+
+    <section class="panel">
+      <div class="hd"><h2>Reported AUC</h2><p class="sub">Highest AUC stated in each abstract. Self-reported and usually from internal validation, so read it as an upper bound.</p></div>
+      <div class="chart" id="c-auc"></div>
+      <p class="note" id="n-auc"></p>
+    </section>
+
+    <section class="panel span-2">
+      <div class="hd"><h2>Most-cited papers</h2><p class="sub">Ranked by OpenAlex citation count. FWCI compares citations with papers of the same field and age, where 1.0 is the world average.</p></div>
+      <ol class="cited" id="l-cited"></ol>
+    </section>
+
+    <section class="panel span-2">
+      <div class="tbl-tools">
+        <div class="hd"><h2>Papers</h2><p class="sub" id="t-sub"></p></div>
+        <label class="field" for="t-sort">Sort by
+          <select id="t-sort">
+            <option value="new">Newest first</option>
+            <option value="cit">Most cited</option>
+            <option value="fwci">Highest FWCI</option>
+            <option value="auc">Highest reported AUC</option>
+          </select>
+        </label>
+      </div>
+      <div class="scroll-x">
+        <table class="papers">
+          <thead><tr><th>Paper</th><th>Year</th><th>Type</th><th>Task</th><th>Data</th><th>Methods</th><th style="text-align:right">Cites</th></tr></thead>
+          <tbody id="t-body"></tbody>
+        </table>
+      </div>
+      <button class="btn more" id="t-more" type="button">Show 25 more</button>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <h2>How this was built</h2>
+    <p>Papers come from two searches of titles and abstracts. Europe PMC covers PubMed, PubMed Central and life-science preprints. OpenAlex adds what Europe PMC doesn't index: engineering and computer-science venues such as IEEE, conference abstracts such as AACR, ASCO and ISMRM, arXiv, and journals outside PubMed. OpenAlex results are kept only when ovarian cancer appears in the title or at least twice in the abstract. Duplicates are merged by DOI, PubMed ID and title, keeping the journal version over a preprint.</p>
+    <p>"Ovarian-focused" applies that same test to every paper. Turn it off to include studies, often pan-cancer, that mention ovarian cancer only in passing. Citations, field-normalised impact (FWCI) and institution countries come from OpenAlex. Where OpenAlex has no record, countries are read from the author affiliations.</p>
+    <p>Tasks, data types, methods, datasets and design features are assigned by keyword rules applied to each paper's title, abstract, keywords and MeSH terms, so expect some misclassification. AUC values are extracted from abstract text.</p>
+    <pre class="query" id="q-text"></pre>
+    <pre class="query" id="q-oa"></pre>
+  </footer>
+</div>
+
+<div class="tip" id="tip" hidden></div>
+
+<script type="application/json" id="atlas-data">__ATLAS_DATA__</script>
+<script>
+(() => {
+  const RAW = JSON.parse(document.getElementById("atlas-data").textContent);
+  const DICT = RAW.dict;
+  const TYPES = ["Original research", "Preprint", "Conference", "Review", "Systematic review", "Other"];
+  const TYPE_PILL = ["Research", "Preprint", "Conference", "Review", "Sys. review", "Other"];
+  const PRIMARY = new Set([0, 1, 2]);  // primary studies: research, preprints, conference papers
+  const SHORT_MOD = {
+    "Histopathology / whole-slide images": "Pathology slides", "Blood / serum biomarkers": "Blood markers",
+    "Clinical / EHR data": "Clinical / EHR", "Epigenomics / methylation": "Methylation",
+    "Metabolomics / lipidomics": "Metabolomics", "Transcriptomics": "Transcript-omics"
+  };
+  const FAMILIES = [
+    { name: "Classical ML", color: "--s1", tags: ["Random forest", "Gradient boosting (XGBoost/LightGBM)", "Support vector machine",
+      "Logistic regression", "LASSO / regularised regression", "Artificial neural network / MLP", "Other classical ML (kNN, NB, trees)", "Ensemble"] },
+    { name: "CNNs", color: "--s2", tags: ["CNN"] },
+    { name: "Transformers", color: "--s3", tags: ["Transformer / attention"] },
+    { name: "LLMs / NLP", color: "--s4", tags: ["Foundation model / LLM / NLP"] }
+  ].map(f => ({ ...f, idx: f.tags.map(t => DICT.method.indexOf(t)).filter(i => i >= 0) }));
+
+  const P = RAW.papers.map(r => ({
+    t: r[0], y: r[1], ty: r[2], j: r[3], url: r[4], c: r[5], task: r[6], mod: r[7], meth: r[8],
+    ds: r[9], des: r[10], auc: r[11], cit: r[12], fwci: r[13], ret: r[14] === 1, focus: r[15] === 1, viaOA: r[16] === 1
+  }));
+  P.forEach(p => {
+    p.hay = [p.t, DICT.journal[p.j] || "", ...p.task.map(i => DICT.task[i]), ...p.mod.map(i => DICT.modality[i]),
+      ...p.meth.map(i => DICT.method[i]), ...p.ds.map(i => DICT.dataset[i])].join(" ").toLowerCase();
+  });
+  const YMIN = Math.min(...P.map(p => p.y)), YMAX = Math.max(...P.map(p => p.y));
+  const CUR = +RAW.updated.slice(0, 4);
+  const DEFAULT_TYPES = [0, 1, 2];
+  const S = { from: YMIN, to: YMAX, types: new Set(DEFAULT_TYPES), task: -1, mod: -1, country: -1, q: "", ret: true, focus: true, sort: "new", shown: 25 };
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = n => n.toLocaleString("en-GB");
+  const pct = (a, b) => b ? Math.round(a / b * 100) + "%" : "–";
+  const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const tipAttr = html => ` data-tip="${esc(html)}"`;
+
+  // ---- filters -------------------------------------------------------------------
+  function setupFilters() {
+    const yrs = []; for (let y = YMIN; y <= YMAX; y++) yrs.push(y);
+    $("f-from").innerHTML = yrs.map(y => `<option${y === S.from ? " selected" : ""}>${y}</option>`).join("");
+    $("f-to").innerHTML = yrs.map(y => `<option${y === S.to ? " selected" : ""}>${y}</option>`).join("");
+    $("f-types").innerHTML = TYPES.map((t, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="${S.types.has(i)}">${t}</button>`).join("");
+    const opts = (all, labels, order) => `<option value="-1">${all}</option>` + order.map(i => `<option value="${i}">${esc(labels[i])}</option>`).join("");
+    const byFreq = (key, n) => { const c = countBy(P, key, n); return c.map((v, i) => [v, i]).filter(d => d[0]).sort((a, b) => b[0] - a[0]).map(d => d[1]); };
+    $("f-task").innerHTML = opts("All tasks", DICT.task, byFreq("task", DICT.task.length));
+    $("f-mod").innerHTML = opts("All data types", DICT.modality, byFreq("mod", DICT.modality.length));
+    $("f-country").innerHTML = opts("All countries", DICT.country, byFreq("c", DICT.country.length));
+
+    $("f-from").onchange = e => { S.from = +e.target.value; if (S.to < S.from) { S.to = S.from; $("f-to").value = S.to; } update(); };
+    $("f-to").onchange = e => { S.to = +e.target.value; if (S.from > S.to) { S.from = S.to; $("f-from").value = S.from; } update(); };
+    $("f-types").onclick = e => {
+      const b = e.target.closest(".chip"); if (!b) return;
+      const i = +b.dataset.i; S.types.has(i) ? S.types.delete(i) : S.types.add(i);
+      b.setAttribute("aria-pressed", S.types.has(i)); update();
+    };
+    $("f-task").onchange = e => { S.task = +e.target.value; update(); };
+    $("f-mod").onchange = e => { S.mod = +e.target.value; update(); };
+    $("f-country").onchange = e => { S.country = +e.target.value; update(); };
+    let t; $("f-q").oninput = e => { clearTimeout(t); t = setTimeout(() => { S.q = e.target.value; update(); }, 180); };
+    $("f-ret").onchange = e => { S.ret = e.target.checked; update(); };
+    $("f-focus").onchange = e => { S.focus = e.target.checked; update(); };
+    $("f-reset").onclick = () => {
+      Object.assign(S, { from: YMIN, to: YMAX, types: new Set(DEFAULT_TYPES), task: -1, mod: -1, country: -1, q: "", ret: true, focus: true });
+      $("f-from").value = YMIN; $("f-to").value = YMAX; $("f-q").value = ""; $("f-ret").checked = true; $("f-focus").checked = true;
+      document.querySelectorAll("#f-types .chip").forEach(b => b.setAttribute("aria-pressed", S.types.has(+b.dataset.i)));
+      update();
+    };
+    $("t-sort").onchange = e => { S.sort = e.target.value; S.shown = 25; renderTable(current); };
+    $("t-more").onclick = () => { S.shown += 25; renderTable(current); };
+  }
+  function syncSelects() { $("f-task").value = S.task; $("f-mod").value = S.mod; $("f-country").value = S.country; }
+
+  function filtered() {
+    const q = S.q.trim().toLowerCase();
+    return P.filter(p => p.y >= S.from && p.y <= S.to && S.types.has(p.ty) && !(S.ret && p.ret) && !(S.focus && !p.focus) &&
+      (S.task < 0 || p.task.includes(S.task)) && (S.mod < 0 || p.mod.includes(S.mod)) &&
+      (S.country < 0 || p.c.includes(S.country)) && (!q || p.hay.includes(q)));
+  }
+  function countBy(list, key, n) { const a = new Array(n).fill(0); list.forEach(p => p[key].forEach(i => a[i]++)); return a; }
+
+  // ---- generic pieces -------------------------------------------------------------
+  function niceMax(v, ticks = 4) {
+    if (v <= 0) return { top: 1, step: 1 };
+    const raw = v / ticks, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw);
+    return { top: Math.ceil(v / step) * step, step };
+  }
+  function barPath(x, y, w, h, r = 4) {
+    r = Math.min(r, w / 2, h);
+    if (h <= 0) return "";
+    return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+  }
+  function empty(msg = "No papers match these filters.") { return `<div class="empty">${msg}</div>`; }
+
+  function barList(el, labels, counts, total, { sel = -1, onPick = null, limit = 99 } = {}) {
+    const items = counts.map((v, i) => ({ i, v })).filter(d => d.v > 0).sort((a, b) => b.v - a.v).slice(0, limit);
+    if (!items.length) { el.innerHTML = empty(); return; }
+    const max = items[0].v;
+    el.innerHTML = items.map(d => {
+      const tip = `<b>${esc(labels[d.i])}</b><br>${fmt(d.v)} papers · ${pct(d.v, total)} of those shown${onPick ? "<br>Select to filter" : ""}`;
+      return `<button type="button" class="bar-row${onPick ? "" : " static"}${d.i === sel ? " is-sel" : ""}" data-i="${d.i}"${tipAttr(tip)} aria-pressed="${d.i === sel}">
+        <span class="bar-label">${esc(labels[d.i])}</span>
+        <span class="bar-track"><span class="bar-fill" style="width:${(d.v / max * 100).toFixed(2)}%"></span></span>
+        <span class="bar-val">${fmt(d.v)}</span></button>`;
+    }).join("");
+    el.onclick = onPick ? e => { const b = e.target.closest(".bar-row"); if (b) onPick(+b.dataset.i); } : null;
+  }
+
+  // ---- renderers -----------------------------------------------------------------
+  let current = [];
+
+  function renderTiles(list) {
+    const n = list.length;
+    const last = CUR - 1, base = CUR - 6;
+    const nl = list.filter(p => p.y === last).length, nb = list.filter(p => p.y === base).length;
+    const prim = list.filter(p => PRIMARY.has(p.ty));
+    const ext = DICT.design.indexOf("External validation");
+    const nExt = prim.filter(p => p.des.includes(ext)).length;
+    const aucs = list.map(p => p.auc).filter(v => v != null).sort((a, b) => a - b);
+    const med = aucs.length ? (aucs.length % 2 ? aucs[(aucs.length - 1) / 2] : (aucs[aucs.length / 2 - 1] + aucs[aucs.length / 2]) / 2) : null;
+    const tiles = [
+      ["Papers", fmt(n), n === P.length ? "All indexed papers" : `of ${fmt(P.length)} indexed`],
+      [`Papers in ${last}`, nl ? fmt(nl) : "–", nb ? `${(nl / nb).toFixed(1)}× the ${base} count (${nb})` : `No papers in ${base} for comparison`],
+      ["External validation", prim.length ? pct(nExt, prim.length) : "–", `of ${fmt(prim.length)} primary studies test on an outside cohort`],
+      ["Median reported AUC", med != null ? med.toFixed(2) : "–", aucs.length ? `from ${fmt(aucs.length)} abstracts stating an AUC` : "No AUCs in this selection"]
+    ];
+    $("tiles").innerHTML = tiles.map(([k, v, d]) => `<div class="tile"><span class="k">${k}</span><span class="v">${v}</span><span class="d">${d}</span></div>`).join("");
+  }
+
+  function renderYear(list) {
+    const el = $("c-year"), W = Math.max(280, el.clientWidth), H = 230, m = { t: 14, r: 6, b: 26, l: 34 };
+    const yrs = []; for (let y = S.from; y <= S.to; y++) yrs.push(y);
+    const cnt = yrs.map(() => 0); list.forEach(p => { if (p.y >= S.from && p.y <= S.to) cnt[p.y - S.from]++; });
+    const { top, step } = niceMax(Math.max(...cnt, 1));
+    const iw = W - m.l - m.r, ih = H - m.t - m.b, bw = iw / yrs.length;
+    const yScale = v => m.t + ih - v / top * ih;
+    const every = Math.max(1, Math.ceil(34 / bw));
+    let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Papers per year">`;
+    for (let v = 0; v <= top + 1e-9; v += step) {
+      const y = yScale(v);
+      s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="var(--${v === 0 ? "axis" : "grid"})" stroke-width="1"/>`;
+      s += `<text class="axis-text" x="${m.l - 6}" y="${y + 4}" text-anchor="end">${fmt(v)}</text>`;
+    }
+    yrs.forEach((y, i) => {
+      const x = m.l + i * bw + 1, w = Math.max(1, bw - 2), v = cnt[i], h = v / top * ih;
+      const partial = y === CUR;
+      const tip = `<b>${y}${partial ? " (year to date)" : ""}</b><br>${fmt(v)} papers`;
+      s += `<rect x="${m.l + i * bw}" y="${m.t}" width="${bw}" height="${ih}" fill="transparent"${tipAttr(tip)}/>`;
+      if (v) s += `<path d="${barPath(x, yScale(v), w, h)}" fill="var(--teal)" fill-opacity="${partial ? 0.5 : 1}" pointer-events="none"/>`;
+      if ((yrs.length - 1 - i) % every === 0) s += `<text class="axis-text" x="${x + w / 2}" y="${H - 8}" text-anchor="middle">${y}</text>`;
+    });
+    el.innerHTML = s + "</svg>";
+    $("n-year").textContent = S.to >= CUR ? `${CUR} is shaded lighter because it only runs to ${RAW.updated}.` : "";
+  }
+
+  function renderTrend(list) {
+    const el = $("c-trend"), W = Math.max(280, el.clientWidth), narrow = W < 520;
+    const H = 240, m = { t: 12, r: narrow ? 10 : 96, b: 26, l: 38 };
+    const y0 = Math.max(S.from, 2014);
+    const yrs = []; for (let y = y0; y <= S.to; y++) yrs.push(y);
+    $("l-trend").innerHTML = FAMILIES.map(f => `<li><i style="background:var(${f.color})"></i>${f.name}</li>`).join("");
+    const byYear = yrs.map(y => list.filter(p => p.y === y));
+    const series = FAMILIES.map(f => ({ ...f, v: byYear.map(ps => ps.length >= 8 ? ps.filter(p => p.meth.some(i => f.idx.includes(i))).length / ps.length : null) }));
+    const all = series.flatMap(s => s.v).filter(v => v != null);
+    if (!all.length || yrs.length < 2) { el.innerHTML = empty("Not enough papers per year in this selection to show a trend."); return; }
+    const { top, step } = niceMax(Math.max(...all) * 100);
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const X = i => m.l + (yrs.length === 1 ? iw / 2 : i / (yrs.length - 1) * iw);
+    const Y = v => m.t + ih - v * 100 / top * ih;
+    const every = Math.max(1, Math.ceil(40 / (iw / Math.max(1, yrs.length - 1))));
+    let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Share of papers by method family per year">`;
+    for (let v = 0; v <= top + 1e-9; v += step) {
+      const y = m.t + ih - v / top * ih;
+      s += `<line x1="${m.l}" x2="${m.l + iw}" y1="${y}" y2="${y}" stroke="var(--${v === 0 ? "axis" : "grid"})"/>`;
+      s += `<text class="axis-text" x="${m.l - 6}" y="${y + 4}" text-anchor="end">${v}%</text>`;
+    }
+    yrs.forEach((y, i) => { if ((yrs.length - 1 - i) % every === 0) s += `<text class="axis-text" x="${X(i)}" y="${H - 8}" text-anchor="middle">${y}</text>`; });
+    const ends = [];
+    series.forEach(se => {
+      let d = "", pen = false;
+      se.v.forEach((v, i) => { if (v == null) { pen = false; return; } d += `${pen ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`; pen = true; });
+      s += `<path d="${d}" fill="none" stroke="var(${se.color})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      const li = se.v.map((v, i) => v == null ? -1 : i).filter(i => i >= 0).pop();
+      if (li != null) { s += `<circle cx="${X(li)}" cy="${Y(se.v[li])}" r="4" fill="var(${se.color})" stroke="var(--panel)" stroke-width="2"/>`; ends.push({ y: Y(se.v[li]), x: X(li), se }); }
+    });
+    if (!narrow) {
+      ends.sort((a, b) => a.y - b.y);
+      for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+      ends.forEach(e => { s += `<text class="lbl-text" x="${e.x + 10}" y="${e.y + 4}">${e.se.name}</text>`; });
+    }
+    s += `<line id="tr-x" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="var(--axis)" visibility="hidden"/>`;
+    s += `<rect id="tr-hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/>`;
+    el.innerHTML = s + "</svg>";
+    const svg = el.querySelector("svg"), hit = el.querySelector("#tr-hit"), xl = el.querySelector("#tr-x");
+    hit.addEventListener("pointermove", e => {
+      const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * (W / r.width);
+      const i = Math.max(0, Math.min(yrs.length - 1, Math.round((px - m.l) / iw * (yrs.length - 1))));
+      xl.setAttribute("x1", X(i)); xl.setAttribute("x2", X(i)); xl.setAttribute("visibility", "visible");
+      const n = byYear[i].length;
+      const rows = series.map(se => `<div class="row"><span><i style="background:${css(se.color)}"></i>${se.name}</span><b>${se.v[i] == null ? "–" : Math.round(se.v[i] * 100) + "%"}</b></div>`).join("");
+      showTip(`<b>${yrs[i]}</b> · ${fmt(n)} papers${n < 8 ? " (too few to chart)" : ""}${rows}`, e.clientX, e.clientY);
+    });
+    hit.addEventListener("pointerleave", () => { xl.setAttribute("visibility", "hidden"); hideTip(); });
+  }
+
+  function renderHeat(list) {
+    const el = $("h-map");
+    const tc = countBy(list, "task", DICT.task.length), mc = countBy(list, "mod", DICT.modality.length);
+    const rows = tc.map((v, i) => [v, i]).filter(d => d[0]).sort((a, b) => b[0] - a[0]).map(d => d[1]);
+    const cols = mc.map((v, i) => [v, i]).filter(d => d[0]).sort((a, b) => b[0] - a[0]).map(d => d[1]);
+    if (!rows.length || !cols.length) { el.innerHTML = empty(); return; }
+    const M = rows.map(() => cols.map(() => 0));
+    const ri = new Map(rows.map((r, k) => [r, k])), ci = new Map(cols.map((c, k) => [c, k]));
+    list.forEach(p => p.task.forEach(t => p.mod.forEach(md => { if (ri.has(t) && ci.has(md)) M[ri.get(t)][ci.get(md)]++; })));
+    const max = Math.max(1, ...M.flat());
+    let h = `<table class="heat"><thead><tr><th></th>${cols.map(c => `<th scope="col">${esc(SHORT_MOD[DICT.modality[c]] || DICT.modality[c])}</th>`).join("")}</tr></thead><tbody>`;
+    rows.forEach((r, a) => {
+      h += `<tr><th scope="row">${esc(DICT.task[r])}</th>`;
+      cols.forEach((c, b) => {
+        const v = M[a][b], k = Math.round(8 + v / max * 92);
+        if (!v) { h += `<td class="zero" aria-label="0">·</td>`; return; }
+        const tip = `<b>${esc(DICT.task[r])}</b><br>${esc(DICT.modality[c])}<br>${fmt(v)} papers · select to filter`;
+        h += `<td data-t="${r}" data-m="${c}" style="background:color-mix(in oklab, var(--teal) ${k}%, var(--panel));color:${k > 55 ? "var(--on-teal)" : "var(--ink)"}"${tipAttr(tip)}>${v}</td>`;
+      });
+      h += "</tr>";
+    });
+    el.innerHTML = h + "</tbody></table>";
+    el.onclick = e => { const td = e.target.closest("td[data-t]"); if (!td) return; S.task = +td.dataset.t; S.mod = +td.dataset.m; syncSelects(); update(); };
+  }
+
+  function renderAUC(list) {
+    const el = $("c-auc"), vals = list.map(p => p.auc).filter(v => v != null);
+    if (!vals.length) { el.innerHTML = empty("No abstracts in this selection state an AUC."); $("n-auc").textContent = ""; return; }
+    const W = Math.max(280, el.clientWidth), H = 220, m = { t: 14, r: 6, b: 34, l: 34 };
+    const bins = Array.from({ length: 10 }, (_, i) => 0.5 + i * 0.05), cnt = bins.map(() => 0);
+    vals.forEach(v => cnt[Math.min(9, Math.floor((v - 0.5) / 0.05 + 1e-9))]++);
+    const { top, step } = niceMax(Math.max(...cnt));
+    const iw = W - m.l - m.r, ih = H - m.t - m.b, bw = iw / 10;
+    const Y = v => m.t + ih - v / top * ih;
+    let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Distribution of reported AUC">`;
+    for (let v = 0; v <= top + 1e-9; v += step) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--${v === 0 ? "axis" : "grid"})"/><text class="axis-text" x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+    bins.forEach((b, i) => {
+      const x = m.l + i * bw;
+      const tip = `<b>AUC ${b.toFixed(2)}–${(b + 0.05).toFixed(2)}</b><br>${fmt(cnt[i])} papers · ${pct(cnt[i], vals.length)}`;
+      s += `<rect x="${x}" y="${m.t}" width="${bw}" height="${ih}" fill="transparent"${tipAttr(tip)}/>`;
+      if (cnt[i]) s += `<path d="${barPath(x + 1, Y(cnt[i]), bw - 2, cnt[i] / top * ih)}" fill="var(--teal)" pointer-events="none"/>`;
+      if (i % (W < 420 ? 2 : 1) === 0) s += `<text class="axis-text" x="${x}" y="${H - 18}" text-anchor="middle">${b.toFixed(2)}</text>`;
+    });
+    s += `<text class="axis-text" x="${m.l + iw}" y="${H - 18}" text-anchor="end">1.00</text>`;
+    s += `<text class="axis-text" x="${m.l + iw / 2}" y="${H - 2}" text-anchor="middle">Highest AUC reported in abstract</text>`;
+    el.innerHTML = s + "</svg>";
+    const hi = vals.filter(v => v >= 0.9).length;
+    $("n-auc").textContent = `${fmt(vals.length)} of ${fmt(list.length)} papers state an AUC. ${pct(hi, vals.length)} report 0.90 or higher.`;
+  }
+
+  function renderCited(list) {
+    const top = list.filter(p => p.cit != null).sort((a, b) => b.cit - a.cit).slice(0, 8);
+    $("l-cited").innerHTML = top.length ? top.map(p => `<li><div><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.t)}</a>
+      <div class="meta">${p.y} · ${esc(DICT.journal[p.j] || "")} · <b>${fmt(p.cit)}</b> citations${p.fwci != null ? ` · FWCI <b>${p.fwci.toFixed(1)}</b>` : ""}</div></div></li>`).join("") : `<li>${empty()}</li>`;
+  }
+
+  function tagText(ids, labels, max = 2) {
+    if (!ids.length) return `<span class="meta">–</span>`;
+    const names = ids.map(i => labels[i]);
+    return esc(names.slice(0, max).join(", ")) + (names.length > max ? ` <span class="meta">+${names.length - max}</span>` : "");
+  }
+  function renderTable(list) {
+    // list is already newest-first (papers.csv order)
+    const key = { cit: p => p.cit ?? -1, fwci: p => p.fwci ?? -1, auc: p => p.auc ?? -1 }[S.sort];
+    const rows = key ? list.slice().sort((a, b) => key(b) - key(a)) : list;
+    const shown = rows.slice(0, S.shown);
+    $("t-sub").textContent = `${fmt(list.length)} papers match the current filters.`;
+    $("t-body").innerHTML = shown.length ? shown.map(p => `<tr>
+      <td><div class="t"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.t)}</a><span class="meta">${esc(DICT.journal[p.j] || "")}${p.c.length ? " · " + esc(p.c.map(i => DICT.country[i]).slice(0, 3).join(", ")) + (p.c.length > 3 ? " +" + (p.c.length - 3) : "") : ""}</span></div></td>
+      <td class="num">${p.y}</td>
+      <td><span class="pill${p.ty === 1 ? " pre" : ""}">${TYPE_PILL[p.ty]}</span>${p.ret ? ` <span class="pill ret">Retracted</span>` : ""}</td>
+      <td class="tags">${tagText(p.task, DICT.task)}</td>
+      <td class="tags">${tagText(p.mod, DICT.modality)}</td>
+      <td class="tags">${tagText(p.meth, DICT.method, 3)}</td>
+      <td class="num">${p.cit != null ? fmt(p.cit) : "–"}</td></tr>`).join("") : `<tr><td colspan="7">${empty()}</td></tr>`;
+    $("t-more").hidden = rows.length <= S.shown;
+  }
+
+  function renderDesign(list) {
+    const prim = list.filter(p => PRIMARY.has(p.ty)), el = $("b-design");
+    if (!prim.length) { el.innerHTML = empty("Turn on Original research, Preprint or Conference to see design features."); return; }
+    const c = countBy(prim, "des", DICT.design.length);
+    el.innerHTML = DICT.design.map((name, i) => ({ name, v: c[i] })).sort((a, b) => b.v - a.v).map(d => {
+      const share = d.v / prim.length;
+      const tip = `<b>${esc(d.name)}</b><br>${fmt(d.v)} of ${fmt(prim.length)} primary studies`;
+      return `<div class="bar-row static"${tipAttr(tip)}><span class="bar-label">${esc(d.name)}</span>
+        <span class="bar-track full"><span class="bar-fill" style="width:${(share * 100).toFixed(2)}%"></span></span>
+        <span class="bar-val">${Math.round(share * 100)}%</span></div>`;
+    }).join("");
+  }
+
+  function update() {
+    current = filtered();
+    const n = current.length;
+    $("f-count").innerHTML = `<b>${fmt(n)}</b> of ${fmt(P.length)} papers`;
+    S.shown = 25;
+    renderTiles(current);
+    renderYear(current);
+    renderTrend(current);
+    barList($("b-task"), DICT.task, countBy(current, "task", DICT.task.length), n,
+      { sel: S.task, onPick: i => { S.task = S.task === i ? -1 : i; syncSelects(); update(); } });
+    barList($("b-mod"), DICT.modality, countBy(current, "mod", DICT.modality.length), n,
+      { sel: S.mod, onPick: i => { S.mod = S.mod === i ? -1 : i; syncSelects(); update(); } });
+    renderHeat(current);
+    const cc = countBy(current, "c", DICT.country.length);
+    barList($("b-country"), DICT.country, cc, n,
+      { sel: S.country, limit: 15, onPick: i => { S.country = S.country === i ? -1 : i; syncSelects(); update(); } });
+    const nIntl = current.filter(p => p.c.length > 1).length;
+    $("n-country").textContent = n ? `${cc.filter(v => v).length} countries in total. ${pct(nIntl, n)} of papers have authors in more than one country.` : "";
+    const dsc = countBy(current, "ds", DICT.dataset.length);
+    barList($("b-ds"), DICT.dataset, dsc, n);
+    const nDs = current.filter(p => p.ds.length).length;
+    $("n-ds").textContent = n ? `${pct(nDs, n)} of papers name at least one of these datasets.` : "";
+    renderDesign(current);
+    renderAUC(current);
+    renderCited(current);
+    renderTable(current);
+  }
+
+  // ---- tooltip -------------------------------------------------------------------
+  const tip = $("tip");
+  function showTip(html, x, y) {
+    tip.innerHTML = html; tip.hidden = false;
+    const r = tip.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+    let left = x + 14, top = y + 14;
+    if (left + r.width > vw - 8) left = x - r.width - 14;
+    if (top + r.height > vh - 8) top = y - r.height - 14;
+    tip.style.left = Math.max(8, left) + "px"; tip.style.top = Math.max(8, top) + "px";
+  }
+  function hideTip() { tip.hidden = true; }
+  document.addEventListener("pointermove", e => {
+    if (e.target.id === "tr-hit") return;
+    const t = e.target.closest && e.target.closest("[data-tip]");
+    t ? showTip(t.getAttribute("data-tip"), e.clientX, e.clientY) : (e.target.closest && !e.target.closest("#c-trend") && hideTip());
+  });
+  document.addEventListener("scroll", hideTip, { passive: true });
+
+  // ---- boot ----------------------------------------------------------------------
+  $("q-text").textContent = "Europe PMC query: " + RAW.query;
+  $("q-oa").textContent = "OpenAlex query (title and abstract): " + RAW.openalex_query;
+  const nOA = P.filter(p => p.viaOA).length;
+  $("lede").textContent = `${fmt(P.length)} papers applying machine learning, deep learning and AI to ovarian cancer, published ${YMIN}–${YMAX}. ${fmt(P.length - nOA)} come from Europe PMC and ${fmt(nOA)} from OpenAlex, which adds conference papers, engineering venues and journals outside PubMed. Primary studies about ovarian cancer are shown by default. Use the filters to add reviews or papers that mention ovarian cancer only in passing.`;
+  setupFilters();
+  update();
+  let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { renderYear(current); renderTrend(current); renderAUC(current); }, 120); }).observe($("c-year"));
+})();
+</script>

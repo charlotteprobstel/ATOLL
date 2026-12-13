@@ -9,6 +9,9 @@
 <link rel="icon" type="image/svg+xml" href="{{ '/assets/favicon.svg' | url }}">
 <link rel="stylesheet" href="{{ '/assets/css/design-system.css' | url }}">
 <link rel="stylesheet" href="{{ '/assets/css/design.css' | url }}">
+{%- for href in extraStyles %}
+<link rel="stylesheet" href="{{ href | url }}">
+{%- endfor %}
 </head>
 <body{% if section %} class="section-{{ section }}"{% endif %}>
 <div class="shell">

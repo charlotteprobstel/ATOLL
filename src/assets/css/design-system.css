@@ -13,7 +13,7 @@
   --accent-soft: rgba(30,138,126,0.08);
 }
 
-body.section-journal    { --accent:#D9754F; --accent-soft:rgba(217,117,79,0.09); }
+body.section-atlas      { --accent:#1E8A7E; --accent-soft:rgba(30,138,126,0.08); }
 body.section-literature { --accent:#6E4C63; --accent-soft:rgba(110,76,99,0.09); }
 body.section-models     { --accent:#B87627; --accent-soft:rgba(184,118,39,0.09); }
 body.section-community  { --accent:#5E8351; --accent-soft:rgba(94,131,81,0.09); }
@@ -145,18 +145,6 @@ section{ padding:36px 0; border-top:1px solid var(--line); }
 .section-title{ font-family:'Fraunces', serif; font-size:1.3rem; font-weight:600; }
 .section-note{ font-family:'IBM Plex Mono', monospace; font-size:0.7rem; color:#8b8f7f; }
 
-/* ---------- journal ---------- */
-.journal-item{ display:flex; gap:16px; padding:16px 0; position:relative; }
-.journal-item::before{ content:''; position:absolute; left:5px; top:0; bottom:0; width:1px; background:var(--line); }
-.journal-item:first-child::before{ top:22px; }
-.journal-item:last-child::before{ bottom:calc(100% - 22px); }
-.stitch{
-  width:11px; height:11px; border-radius:50%; background:var(--card);
-  border:2px solid var(--accent); flex-shrink:0; margin-top:6px; z-index:1;
-}
-.journal-date{ font-family:'IBM Plex Mono', monospace; font-size:0.7rem; color:var(--accent); margin-bottom:3px; }
-.journal-title{ font-family:'Fraunces', serif; font-weight:600; font-size:1.05rem; margin-bottom:5px; }
-.journal-excerpt{ font-size:0.9rem; color:var(--ink-soft); }
 
 /* ---------- literature ---------- */
 .lit-card{

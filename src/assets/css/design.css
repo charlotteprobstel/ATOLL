@@ -44,7 +44,7 @@ body.fluorescent {
   --line: #1C2A24;
   --card: #131D19;
 }
-body.fluorescent.section-journal    { --accent: #FF6B35; --accent-soft: rgba(255,107,53,.13); }
+body.fluorescent.section-atlas      { --accent: #00FFE5; --accent-soft: rgba(0,255,229,.13); }
 body.fluorescent.section-literature { --accent: #D966FF; --accent-soft: rgba(217,102,255,.13); }
 body.fluorescent.section-models     { --accent: #FFD700; --accent-soft: rgba(255,215,0,.13); }
 body.fluorescent.section-community  { --accent: #66FF99; --accent-soft: rgba(102,255,153,.13); }
@@ -107,23 +107,6 @@ h1 {
   line-height: 1.04 !important;
 }
 
-/* large journal titles only on the journal page itself */
-body.section-journal .journal-title {
-  font-family: 'Fraunces', serif !important;
-  font-size: 1.75rem !important;
-  font-style: italic !important;
-  font-weight: 600 !important;
-  line-height: 1.1 !important;
-  margin-bottom: 7px !important;
-}
-body.section-journal .journal-date {
-  font-size: 0.62rem !important;
-  letter-spacing: 0.1em !important;
-}
-body.section-journal .journal-item {
-  padding: 22px 0 !important;
-  gap: 18px !important;
-}
 
 /* --- 5. CELL DIVISION CARDS --- */
 .lit-card {

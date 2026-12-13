@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Daily 07:30 sync. Install: cp com.atoll.research-sync.plist ~/Library/LaunchAgents/ &&
+     launchctl load ~/Library/LaunchAgents/com.atoll.research-sync.plist
+     Paths assume the repo lives at ~/GitHub/ATOLL; edit them if it moves. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.atoll.research-sync</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/bash</string><string>/Users/charlotteprobstel/GitHub/ATOLL/research/sync.sh</string></array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>30</integer></dict>
+  <key>StandardOutPath</key><string>/Users/charlotteprobstel/GitHub/ATOLL/research/logs/sync.log</string>
+  <key>StandardErrorPath</key><string>/Users/charlotteprobstel/GitHub/ATOLL/research/logs/sync.log</string>
+</dict>
+</plist>

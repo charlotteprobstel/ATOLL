@@ -1,0 +1,143 @@
+---
+layout: layouts/base.njk
+permalink: atlas.html
+navKey: atlas
+section: atlas
+crumb: Research Atlas
+title: Research Atlas
+nextHref: literature.html
+nextLabel: Literature
+description: An interactive map of published research applying machine learning and AI to ovarian cancer, rebuilt from Europe PMC and OpenAlex.
+extraStyles:
+  - /assets/css/atlas.css
+extraScripts:
+  - /assets/js/atlas.js
+---
+{%- set atlas = researchAtlas -%}
+<header class="page-hero">
+  <div class="supergraphic">{{ atlas.papers | length }}</div>
+  <div class="eyebrow rise rise-1">{{ atlas.papers | length }} papers · updated {{ atlas.updated }}</div>
+  <h1 class="rise rise-2">The research, <em>mapped</em>.</h1>
+  <p class="lede rise rise-3">Every indexed paper applying machine learning, deep learning and AI to ovarian cancer — what's being studied, on which data, where, and how well the evidence holds up.</p>
+</header>
+
+<div class="ld" id="ld-root">
+  <section class="rise rise-4">
+    <p class="ld-intro" id="lede"></p>
+
+    <div class="ld-filters" role="search" aria-label="Filter papers">
+      <label class="field" for="f-from">From <select id="f-from"></select></label>
+      <label class="field" for="f-to">to <select id="f-to"></select></label>
+      <div class="seg" id="f-types" role="group" aria-label="Paper types"></div>
+      <select id="f-task" aria-label="Clinical task"></select>
+      <select id="f-mod" aria-label="Data type"></select>
+      <select id="f-country" aria-label="Country"></select>
+      <input id="f-q" type="search" placeholder="Search titles, methods, datasets" aria-label="Search">
+      <label class="check" for="f-focus"><input type="checkbox" id="f-focus" checked> Ovarian-focused only</label>
+      <label class="check" for="f-ret"><input type="checkbox" id="f-ret" checked> Hide retracted</label>
+      <button class="btn" id="f-reset" type="button">Reset filters</button>
+      <span class="count" id="f-count" aria-live="polite"></span>
+    </div>
+
+    <div class="ld-tiles" id="tiles" aria-label="Headline figures"></div>
+
+    <div class="ld-grid">
+      <div class="panel">
+        <div class="hd"><h2>Papers per year</h2><p class="sub">By first online publication date.</p></div>
+        <div class="chart" id="c-year"></div>
+        <p class="note" id="n-year"></p>
+      </div>
+
+      <div class="panel">
+        <div class="hd"><h2>Which methods papers use</h2><p class="sub">Share of each year's papers mentioning each method family. Years with fewer than 8 papers are left out.</p></div>
+        <ul class="legend" id="l-trend"></ul>
+        <div class="chart" id="c-trend"></div>
+      </div>
+
+      <div class="panel">
+        <div class="hd"><h2>Clinical tasks</h2><p class="sub">Papers per task. A paper can address several. Select a task to filter.</p></div>
+        <div class="bars" id="b-task"></div>
+      </div>
+
+      <div class="panel">
+        <div class="hd"><h2>Data types</h2><p class="sub">What the models are trained on. Select one to filter.</p></div>
+        <div class="bars" id="b-mod"></div>
+      </div>
+
+      <div class="panel span-2">
+        <div class="hd"><h2>Where the research concentrates</h2><p class="sub">Papers for each pairing of clinical task and data type. Darker cells hold more papers; empty cells are gaps in the literature. Select a cell to filter to it.</p></div>
+        <div class="scroll-x" id="h-map"></div>
+      </div>
+
+      <div class="panel">
+        <div class="hd"><h2>Countries</h2><p class="sub">Papers with at least one author based in each country (top 15). Select one to filter.</p></div>
+        <div class="bars" id="b-country"></div>
+        <p class="note" id="n-country"></p>
+      </div>
+
+      <div class="panel">
+        <div class="hd"><h2>Public datasets named</h2><p class="sub">Papers naming each dataset in the title or abstract.</p></div>
+        <div class="bars" id="b-ds"></div>
+        <p class="note" id="n-ds"></p>
+      </div>
+
+      <div class="panel">
+        <div class="hd"><h2>Evidence strength</h2><p class="sub">Share of primary studies (research articles, preprints and conference papers) describing each design feature in the abstract. Conference abstracts are short, so they understate design features.</p></div>
+        <div class="bars" id="b-design"></div>
+      </div>
+
+      <div class="panel">
+        <div class="hd"><h2>Reported AUC</h2><p class="sub">Highest AUC stated in each abstract. Self-reported and usually from internal validation, so read it as an upper bound.</p></div>
+        <div class="chart" id="c-auc"></div>
+        <p class="note" id="n-auc"></p>
+      </div>
+
+      <div class="panel span-2">
+        <div class="hd"><h2>Most-cited papers</h2><p class="sub">Ranked by OpenAlex citation count. FWCI compares citations with papers of the same field and age, where 1.0 is the world average.</p></div>
+        <ol class="cited" id="l-cited"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="rise rise-5">
+    <div class="section-head">
+      <div class="section-title">All papers</div>
+      <label class="field" for="t-sort">sort by
+        <select id="t-sort">
+          <option value="new">Newest first</option>
+          <option value="cit">Most cited</option>
+          <option value="fwci">Highest FWCI</option>
+          <option value="auc">Highest reported AUC</option>
+        </select>
+      </label>
+    </div>
+    <div class="panel">
+      <p class="sub" id="t-sub"></p>
+      <div class="scroll-x">
+        <table class="papers">
+          <thead><tr><th>Paper</th><th>Year</th><th>Type</th><th>Task</th><th>Data</th><th>Methods</th><th style="text-align:right">Cites</th></tr></thead>
+          <tbody id="t-body"></tbody>
+        </table>
+      </div>
+      <button class="btn more" id="t-more" type="button">Show 25 more</button>
+    </div>
+  </section>
+
+  <section class="rise rise-5">
+    <div class="section-head">
+      <div class="section-title">How this was built</div>
+      <div class="section-note mono">research pipeline · refreshed daily</div>
+    </div>
+    <div class="ld-method">
+      <p>Papers come from two searches of titles and abstracts. Europe PMC covers PubMed, PubMed Central and life-science preprints. OpenAlex adds what Europe PMC doesn't index: engineering and computer-science venues such as IEEE, conference abstracts such as AACR, ASCO and ISMRM, arXiv, and journals outside PubMed. OpenAlex results are kept only when ovarian cancer appears in the title or at least twice in the abstract. Duplicates are merged by DOI, PubMed ID and title, keeping the journal version over a preprint.</p>
+      <p>"Ovarian-focused" applies that same test to every paper. Turn it off to include studies, often pan-cancer, that mention ovarian cancer only in passing. Citations, field-normalised impact (FWCI) and institution countries come from OpenAlex. Where OpenAlex has no record, countries are read from the author affiliations.</p>
+      <p>Tasks, data types, methods, datasets and design features are assigned by keyword rules applied to each paper's title, abstract, keywords and MeSH terms, so expect some misclassification. AUC values are extracted from abstract text.</p>
+      <pre class="query" id="q-text"></pre>
+      <pre class="query" id="q-oa"></pre>
+    </div>
+  </section>
+
+  <div class="tip" id="tip" hidden></div>
+</div>
+
+<script type="application/json" id="atlas-data">{{ atlas | dump | safe }}</script>

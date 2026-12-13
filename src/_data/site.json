@@ -7,14 +7,13 @@
     "papers": 0,
     "models": 0,
     "datasets": 0,
-    "journalEntries": 1,
     "community": 0,
     "charities": 10
   },
   "nav": [
     { "key": "home", "label": "Home", "file": "index.html" },
     { "key": "history", "label": "History", "file": "history.html" },
-    { "key": "journal", "label": "Journal", "file": "journal.html" },
+    { "key": "atlas", "label": "Research Atlas", "file": "atlas.html" },
     { "key": "literature", "label": "Literature", "file": "literature.html" },
     { "key": "models", "label": "Models", "file": "models.html" },
     { "key": "community", "label": "Community", "file": "community.html" },

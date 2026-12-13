@@ -18,19 +18,11 @@ description: A researcher's living notebook on ovarian cancer and machine learni
 
 <section class="rise rise-4">
   <div class="section-head">
-    <div class="section-title">Latest entry</div>
-    <div class="section-note mono">journal</div>
+    <div class="section-title">The research atlas</div>
+    <div class="section-note mono">updated {{ researchAtlas.updated }}</div>
   </div>
-  {% set latest = journal[0] %}
-  <div class="journal-item">
-    <div class="stitch"></div>
-    <div>
-      <div class="journal-date">{{ latest.date }}</div>
-      <div class="journal-title">{{ latest.title }}</div>
-      <div class="journal-excerpt">{{ latest.excerpt }}</div>
-    </div>
-  </div>
-  <a href="journal.html" class="next-link" style="margin-top:8px; display:inline-flex;">Read the full journal <span class="arr">→</span></a>
+  <p class="lede" style="margin-top:0;">An interactive map of {{ researchAtlas.papers | length }} papers applying machine learning and AI to ovarian cancer — clinical tasks, data types, methods, countries and reported performance.</p>
+  <a href="atlas.html" class="next-link" style="margin-top:14px; display:inline-flex;">Open the research atlas <span class="arr">→</span></a>
 </section>
 
 <section class="rise rise-5">
@@ -53,10 +45,10 @@ description: A researcher's living notebook on ovarian cancer and machine learni
       <div class="model-row">advocacy · forums</div>
       <div class="model-row">conferences · map</div>
     </a>
-    <a href="journal.html" class="model-card">
-      <div class="model-name" style="color:#D9754F;">Journal</div>
-      <div class="model-row">{{ site.stats.journalEntries }} entries</div>
-      <div class="model-row">reverse chronological</div>
+    <a href="atlas.html" class="model-card">
+      <div class="model-name" style="color:#1E8A7E;">Research Atlas</div>
+      <div class="model-row">{{ researchAtlas.papers | length }} papers indexed</div>
+      <div class="model-row">tasks · data · methods · countries</div>
     </a>
     <a href="charities.html" class="model-card">
       <div class="model-name" style="color:#B84B6B;">Charities</div>
